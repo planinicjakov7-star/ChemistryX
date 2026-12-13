@@ -1,1 +1,189 @@
 
+
+
+
+<!DOCTYPE html>
+<html lang="hr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ChemistryX 3.0</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0b1020;color:#eef3ff;font-family:Arial,sans-serif}
+header{padding:22px 15px;text-align:center;background:#111a30;border-bottom:1px solid #263653}
+header h1{margin:0;color:#65d9ff;font-size:30px}
+header p{color:#aab8d2;margin:7px 0 0}
+nav{display:flex;gap:7px;padding:12px;overflow-x:auto;background:#111a30;position:sticky;top:0;z-index:5}
+button{border:0;border-radius:9px;padding:11px 14px;background:#1e3150;color:white;font-weight:bold;cursor:pointer}
+button.active,button.primary{background:#087eae}
+main{padding:14px;max-width:1100px;margin:auto}
+section{display:none}
+section.active{display:block}
+h2{font-size:21px}
+input{width:100%;padding:13px;border-radius:9px;border:1px solid #344969;background:#111a30;color:white;font-size:16px;margin:8px 0}
+.small{color:#aab8d2;font-size:13px}
+.table-wrap{overflow-x:auto;padding-bottom:8px}
+.periodic{display:grid;grid-template-columns:repeat(18,minmax(43px,1fr));gap:4px;min-width:830px}
+.element{min-height:65px;border:1px solid #344969;border-radius:6px;padding:5px 2px;text-align:center;background:#17243b;cursor:pointer;position:relative}
+.element:hover{border-color:#65d9ff}
+.element .z{font-size:10px;color:#aab8d2}
+.element .sym{font-size:19px;font-weight:bold;color:#65d9ff}
+.element .mass{font-size:9px;color:#bdc9dc}
+.element.empty{visibility:hidden}
+.element.fav:after{content:"★";position:absolute;right:3px;top:1px;color:#ffd45c;font-size:10px}
+.card{background:#131e33;border:1px solid #2b3d5d;border-radius:13px;padding:15px;margin-top:12px}
+.big-symbol{font-size:55px;color:#65d9ff;font-weight:bold}
+.result{font-size:23px;color:#75e3a1;font-weight:bold;margin:12px 0}
+.quick{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0}
+.quick button{padding:9px 12px}
+footer{text-align:center;padding:25px;color:#8092af;font-size:12px}
+@media(max-width:600px){header h1{font-size:26px}main{padding:10px}.element{min-height:59px}}
+</style>
+</head>
+<body>
+<header>
+<h1>⚗ ChemistryX 3.0</h1>
+<p>Tvoj digitalni laboratorij za kemiju</p>
+</header>
+
+<nav>
+<button class="active" onclick="showTab('periodic',this)">Periodni sustav</button>
+<button onclick="showTab('calculator',this)">Kalkulator Mr</button>
+<button onclick="showTab('favorites',this)">★ Favoriti</button>
+</nav>
+
+<main>
+<section id="periodic" class="active">
+<h2>Periodni sustav elemenata</h2>
+<input id="search" placeholder="Pretraži naziv, simbol ili Z..." oninput="renderTable()">
+<p class="small">Odaberi element za prikaz njegovih podataka.</p>
+<div class="table-wrap"><div id="table" class="periodic"></div></div>
+<div id="elementInfo" class="card">
+Odaberi neki element iz periodnog sustava.
+</div>
+</section>
+
+<section id="calculator">
+<h2>Kalkulator relativne molekulske mase (Mr)</h2>
+<p class="small">Unesi kemijsku formulu. Podržane su zagrade i indeksi.</p>
+<input id="formula" placeholder="Primjer: H2O, CO2, Ca(OH)2">
+<div class="quick">
+<button onclick="setFormula('H2O')">H₂O</button>
+<button onclick="setFormula('CO2')">CO₂</button>
+<button onclick="setFormula('NaCl')">NaCl</button>
+<button onclick="setFormula('NH3')">NH₃</button>
+<button onclick="setFormula('Ca(OH)2')">Ca(OH)₂</button>
+<button onclick="setFormula('H2SO4')">H₂SO₄</button>
+</div>
+<button class="primary" onclick="calculate()">Izračunaj Mr</button>
+<div id="calcResult" class="card">Rezultat će se prikazati ovdje.</div>
+</section>
+
+<section id="favorites">
+<h2>★ Moji favoriti</h2>
+<p class="small">Ovdje se prikazuju elementi koje si označio zvjezdicom.</p>
+<div id="favoriteList"></div>
+</section>
+</main>
+
+<footer>ChemistryX 3.0 · Uči kemiju jednostavnije</footer>
+
+<script>
+const raw = H|Vodik|1|1.008;He|Helij|4|4.003;Li|Litij|7|6.94;Be|Berilij|9|9.012;B|Bor|11|10.81;C|Ugljik|12|12.011;N|Dušik|14|14.007;O|Kisik|16|15.999;F|Fluor|19|18.998;Ne|Neon|20|20.180;Na|Natrij|23|22.990;Mg|Magnezij|24|24.305;Al|Aluminij|27|26.982;Si|Silicij|28|28.085;P|Fosfor|31|30.974;S|Sumpor|32|32.06;Cl|Klor|35.5|35.45;Ar|Argon|40|39.948;K|Kalij|39|39.098;Ca|Kalcij|40|40.078;Sc|Skandij|45|44.956;Ti|Titanij|48|47.867;V|Vanadij|51|50.942;Cr|Krom|52|51.996;Mn|Mangan|55|54.938;Fe|Željezo|56|55.845;Co|Kobalt|59|58.933;Ni|Nikal|59|58.693;Cu|Bakar|64|63.546;Zn|Cink|65|65.38;Ga|Galij|70|69.723;Ge|Germanij|73|72.630;As|Arsen|75|74.922;Se|Selen|79|78.971;Br|Brom|80|79.904;Kr|Kripton|84|83.798;Rb|Rubidij|85|85.468;Sr|Stroncij|88|87.62;Y|Itrij|89|88.906;Zr|Cirkonij|91|91.224;Nb|Niobij|93|92.906;Mo|Molibden|96|95.95;Tc|Tehnecij|98|98;Ru|Rutenij|101|101.07;Rh|Rodij|103|102.906;Pd|Paladij|106|106.42;Ag|Srebro|108|107.868;Cd|Kadmij|112|112.414;In|Indij|115|114.818;Sn|Kositar|119|118.710;Sb|Antimon|122|121.760;Te|Telur|128|127.60;I|Jod|127|126.904;Xe|Ksenon|131|131.293;Cs|Cezij|133|132.905;Ba|Barij|137|137.327;La|Lantan|139|138.905;Ce|Cerij|140|140.116;Pr|Prazeodimij|141|140.908;Nd|Neodimij|144|144.242;Pm|Prometij|145|145;Sm|Samarij|150|150.36;Eu|Europij|152|151.964;Gd|Gadolinij|157|157.25;Tb|Terbij|159|158.925;Dy|Disprozij|163|162.500;Ho|Holmij|165|164.930;Er|Erbij|167|167.259;Tm|Tulij|169|168.934;Yb|Iterbij|173|173.045;Lu|Lutecij|175|174.967;Hf|Hafnij|178|178.49;Ta|Tantal|181|180.948;W|Volfram|184|183.84;Re|Renij|186|186.207;Os|Osmij|190|190.23;Ir|Iridij|192|192.217;Pt|Platina|195|195.084;Au|Zlato|197|196.967;Hg|Živa|201|200.592;Tl|Talij|204|204.38;Pb|Olovo|207|207.2;Bi|Bizmut|209|208.980;Po|Polonij|209|209;At|Astat|210|210;Rn|Radon|222|222;Fr|Francij|223|223;Ra|Radij|226|226;Ac|Aktinij|227|227;Th|Torij|232|232.038;Pa|Protaktinij|231|231.036;U|Uran|238|238.029;Np|Neptunij|237|237;Pu|Plutonij|244|244;Am|Americij|243|243;Cm|Kirij|247|247;Bk|Berkelij|247|247;Cf|Kalifornij|251|251;Es|Einsteinij|252|252;Fm|Fermij|257|257;Md|Mendelevij|258|258;No|Nobelij|259|259;Lr|Lorensij|266|266;Rf|Rutherfordij|267|267;Db|Dubnij|268|268;Sg|Seaborgij|269|269;Bh|Bohrium|270|270;Hs|Hasij|277|277;Mt|Meitnerij|278|278;Ds|Darmštatij|281|281;Rg|Rentgenij|282|282;Cn|Kopernicij|285|285;Nh|Nihonij|286|286;Fl|Flerovij|289|289;Mc|Moskovij|290|290;Lv|Livermorij|293|293;Ts|Tenesin|294|294;Og|Oganeson|294|294;
+
+const elements=raw.split(";").map((line,i)=>{
+const p=line.split("|");
+return {symbol:p[0],name:p[1],schoolMass:Number(p[2]),ar:Number(p[3]),z:i+1};
+});
+const bySymbol={};
+elements.forEach(e=>bySymbol[e.symbol]=e);
+const positions={};
+function pos(z,period,group){positions[z]=[period,group]}
+pos(1,1,1);pos(2,1,18);
+[3,4,5,6,7,8,9,10].forEach((z,i)=>pos(z,2,i+1));
+[11,12,13,14,15,16,17,18].forEach((z,i)=>pos(z,3,i+1));
+for(let z=19;z<=36;z++)pos(z,4,z-18);
+for(let z=37;z<=54;z++)pos(z,5,z-36);
+for(let z=55;z<=56;z++)pos(z,6,z-54);
+for(let z=72;z<=86;z++)pos(z,6,z-68);
+for(let z=87;z<=88;z++)pos(z,7,z-86);
+for(let z=104;z<=118;z++)pos(z,7,z-100);
+for(let z=57;z<=71;z++)pos(z,8,z-54);
+for(let z=89;z<=103;z++)pos(z,9,z-86);
+
+let favorites=JSON.parse(localStorage.getItem("cx_favorites")||"[]");
+let selected=null;
+
+function showTab(id,btn){
+document.querySelectorAll("main section").forEach(s=>s.classList.remove("active"));
+document.getElementById(id).classList.add("active");
+document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
+btn.classList.add("active");
+if(id==="favorites")renderFavorites();
+}
+function renderTable(){
+const q=document.getElementById("search").value.trim().toLocaleLowerCase("hr");
+const table=document.getElementById("table");
+table.innerHTML="";
+elements.forEach(e=>{
+const p=positions[e.z];
+const match=!q||e.name.toLocaleLowerCase("hr").includes(q)||e.symbol.toLowerCase().includes(q)||String(e.z)===q;
+const cell=document.createElement("div");
+cell.className="element"+(favorites.includes(e.symbol)?" fav":"")+(match?"":" empty");
+if(p){cell.style.gridColumn=p[1];cell.style.gridRow=p[0]}
+cell.innerHTML=<div class="z"&gt;${e.z}</div><div class="sym">${e.symbol}&lt;/div&gt;&lt;div class="mass"&gt;${e.schoolMass}</div>; cell.title=e.name; cell.onclick=()=&gt;showElement(e); table.appendChild(cell); }); } function showElement(e){ selected=e; document.getElementById("elementInfo").innerHTML=
+<div class="big-symbol">${e.symbol}&lt;/div&gt; &lt;h2&gt;${e.name}</h2>
+<p>Atomski broj (Z): <b>${e.z}&lt;/b&gt;&lt;/p&gt; &lt;p&gt;Relativna atomska masa (Ar): &lt;b&gt;${e.ar}</b></p>
+<p>Školska masa za računanje: <b>${e.schoolMass}&lt;/b&gt;&lt;/p&gt; &lt;button class="primary" onclick="toggleFavorite('${e.symbol}')">
+${favorites.includes(e.symbol)?"Ukloni iz favorita":"★ Dodaj u favorite"} &lt;/button>;
+}
+function toggleFavorite(symbol){
+if(favorites.includes(symbol))favorites=favorites.filter(x=>x!==symbol);
+else favorites.push(symbol);
+localStorage.setItem("cx_favorites",JSON.stringify(favorites));
+renderTable();
+if(selected)showElement(selected);
+renderFavorites();
+}
+function renderFavorites(){
+const box=document.getElementById("favoriteList");
+box.innerHTML="";
+if(!favorites.length){box.innerHTML="<p>Još nema spremljenih favorita.</p>";return}
+favorites.forEach(s=>{
+const e=bySymbol[s];
+const b=document.createElement("button");
+b.textContent=e.symbol+" – "+e.name;
+b.style.margin="5px";
+b.onclick=()=>{showTab("periodic",document.querySelector("nav button"));showElement(e)};
+box.appendChild(b);
+});
+}
+function setFormula(f){document.getElementById("formula").value=f;calculate()}
+
+const common={
+"h2o":"H2O","co2":"CO2","nh3":"NH3","nacl":"NaCl",
+"cacl2":"CaCl2","hcl":"HCl","h2so4":"H2SO4",
+"hno3":"HNO3","naoh":"NaOH","ca(oh)2":"Ca(OH)2",
+"ch4":"CH4","o2":"O2","n2":"N2","h2":"H2",
+"c6h12o6":"C6H12O6","mgcl2":"MgCl2","kcl":"KCl",
+"na2co3":"Na2CO3","nahco3":"NaHCO3","al2o3":"Al2O3"
+};
+function normalizeFormula(input){
+let s=input.replace(/\s+/g,"");
+if(!s)return "";
+const lower=s.toLowerCase();
+if(common[lower])return common[lower];
+if(/^[A-Z][a-z]?[0-9()]*latex
+/.test(s))return s; if(s===s.toLowerCase()){ let out="",i=0; while(i&lt;s.length){ if(!/[a-z]/.test(s[i])){out+=s[i++];continue} let two=s.slice(i,i+2); if(two.length===2&&bySymbol[two[0].toUpperCase()+two[1]]){ out+=two[0].toUpperCase()+two[1];i+=2; }else{out+=s[i].toUpperCase();i++} } return out; } return s[0].toUpperCase()+s.slice(1); } function calculate(){ const original=document.getElementById("formula").value; const formula=normalizeFormula(original); const box=document.getElementById("calcResult"); if(!formula){box.innerHTML="Unesi kemijsku formulu.";return} let i=0; function parseGroup(){ let total=0; while(i&lt;formula.length){ if(formula[i]===")"){i++;return total} if(formula[i]==="("){i++;let inside=parseGroup();let n=readNumber();total+=inside*n;continue} if(!/[A-Z]/.test(formula[i]))throw Error("Neispravan zapis kod znaka: "+formula[i]); let symbol=formula[i++]; if(i&lt;formula.length&&/[a-z]/.test(formula[i]))symbol+=formula[i++]; const e=bySymbol[symbol]; if(!e)throw Error("Element "+symbol+" nije pronađen."); let n=readNumber(); total+=e.schoolMass*n; } return total; } function readNumber(){ let start=i; while(i&lt;formula.length&&/[0-9]/.test(formula[i]))i++; return start===i?1:Number(formula.slice(start,i)); } try{ const value=parseGroup(); if(i!==formula.length)throw Error("Provjeri zagrade i formulu."); box.innerHTML=`<div class="small"&gt;Normalizirana formula&lt;/div&gt;&lt;h2&gt;
+
+{formula}</h2><div class="result">Mr = latex
+{Number(value.toFixed(3))}&lt;/div&gt;&lt;p&gt;Izračun je napravljen pomoću školskih relativnih atomskih masa.&lt;/p>`; }catch(err){box.innerHTML=`<p style="color:#ff8585"&gt;Greška: 
+
+{err.message}</p><p class="small">Provjeri simbole elemenata, indekse i zagrade. Kisik se piše slovom O, ne nulom 0.</p>`}
+}
+renderTable();
+</script>
+</body>
+</html>
+
